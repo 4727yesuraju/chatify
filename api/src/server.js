@@ -5,6 +5,9 @@ import path from "path";
 //routes
 import authRoutes from "./routes/auth.routes.js";
 import messageRoutes from "./routes/message.routes.js";
+
+import { connectDB } from "./lib/connectDB.js";
+
 config();
 const app = express();
 const __dirname = path.resolve();
@@ -20,6 +23,7 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-app.listen(PORT, () =>
-  console.log(`server is running at : http://localhost:${PORT}`),
-);
+app.listen(PORT, () => {
+  console.log(`server is running at : http://localhost:${PORT}`);
+  connectDB();
+});
