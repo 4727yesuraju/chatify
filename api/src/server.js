@@ -2,6 +2,8 @@ import express from "express";
 import { config } from "dotenv";
 import path from "path";
 
+import { ENV } from "./lib/env.js";
+
 //routes
 import authRoutes from "./routes/auth.routes.js";
 import messageRoutes from "./routes/message.routes.js";
@@ -12,13 +14,13 @@ config();
 const app = express();
 const __dirname = path.resolve();
 
-const PORT = process.env.PORT || 3000;
+const PORT = ENV.PORT || 3000;
 
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/message", messageRoutes);
-if (process.env.NODE_ENV === "production") {
+if (ENV.NODE_ENV /*  === "production" */) {
   app.use(express.static(path.join(__dirname, "../client/dist")));
 
   app.use((req, res) => {

@@ -1,11 +1,12 @@
+import { sendWelcomeEmail } from "../email/emailHandler.js";
 import { generateToken } from "../lib/utils.js";
 import User from "../models/User.model.js";
 import bcrypt from "bcryptjs";
+import { ENV } from '../lib/env.js'
 
 export async function signup(req, res) {
   try {
     const { fullName, email, password } = req.body;
-    console.log("-->input", { fullName, email, password });
     if (!fullName || !email || !password) {
       return res.status(400).json({ message: "all fields are required" });
     }
@@ -44,6 +45,16 @@ export async function signup(req, res) {
         email: newUser.email,
         profilePic: newUser.profilePic,
       });
+
+      try {
+        await sendWelcomeEmail(
+          newUser.email,
+          newUser.fullName,
+          ENV.CLIENT_URL,
+        );
+      } catch (error) {
+        console.log("-->error in sending welcome email", error.message);
+      }
     } else {
       res.status(400).json({ message: "Invalid user data" });
     }
