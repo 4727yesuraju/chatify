@@ -1,7 +1,6 @@
 import express from "express";
 import { config } from "dotenv";
 import path from "path";
-
 import { ENV } from "./lib/env.js";
 
 //routes
