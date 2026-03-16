@@ -64,17 +64,35 @@ export async function signup(req, res) {
   }
 }
 
-export function login(req, res) {
+export async function login(req, res) {
+  const { email, password } = req.body;
   try {
-    return res.status(200).json({ message: "login" });
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "invalid credentials" });
+    }
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "invalid credentials" });
+    }
+    generateToken(user._id, res);
+
+    return res.status(200).json({
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      profilePic: user.profilePic,
+    });
   } catch (error) {
-    console.log("-->error", error.message);
+    console.log("-->error in login route", error.message);
+    res.status(500).json({ message: "Internal Server error" });
   }
 }
 
 export function logout(req, res) {
   try {
-    return res.status(200).json({ message: "logout" });
+    res.clearCookie("jwt")
+    return res.status(200).json({ message: "logged out successfully" });
   } catch (error) {
     console.log("-->error", error.message);
   }
